@@ -1,0 +1,40 @@
+# Dependencies (termasuk di dalam folder backend/)
+node_modules/
+**/node_modules/
+
+# Environment & rahasia konfigurasi
+.env
+.env.*
+!.env.example
+config.js
+
+# Session, auth & database lokal (jika nanti ada)
+session/
+sessions/
+auth_info*/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs & runtime PM2
+logs/
+*.log
+npm-debug.log*
+.pm2/
+
+# Temporary, cache & backup
+tmp/
+temp/
+.cache/
+*.bak
+*.backup
+*.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

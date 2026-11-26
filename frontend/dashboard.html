@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Admin - Blacklist Manager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-dark text-light p-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="fw-bold">🛡️ Admin Blacklist Manager</h3>
+      <button onclick="logout()" class="btn btn-outline-danger btn-sm">Logout</button>
+    </div>
+
+    <div class="row">
+      <div class="col-md-5 mb-4">
+        <div class="card bg-secondary text-white border-0 p-3">
+          <h5 class="fw-bold mb-3">Tambah Nomor Blacklist</h5>
+          <form id="addBanForm">
+            <div class="mb-3">
+              <label class="form-label small">Nomor WA (contoh: 628xxx)</label>
+              <input type="number" id="banPhone" class="form-control bg-dark text-white border-0" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Alasan Ban</label>
+              <input type="text" id="banReason" class="form-control bg-dark text-white border-0" placeholder="Spamming / Melanggar Rules" required />
+            </div>
+            <button type="submit" class="btn btn-danger w-100 fw-bold">Ban Nomor Ini</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <div class="card bg-secondary text-white border-0 p-3">
+          <h5 class="fw-bold mb-3">Daftar Nomor Ter-Blacklist</h5>
+          <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle">
+              <thead>
+                <tr>
+                  <th>Nomor HP</th>
+                  <th>Alasan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="blacklistTable">
+                <tr><td colspan="3" class="text-center">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if(!localStorage.getItem("ryuu_admin_token")) window.location.href = "/login_admin";
+
+    const loadBlacklist = async () => {
+      const res = await fetch("/api/admin/blacklist");
+      const result = await res.json();
+      const tbody = document.getElementById("blacklistTable");
+      tbody.innerHTML = "";
+
+      if(result.data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted">Belum ada nomor di blacklist.</td></tr>`;
+        return;
+      }
+
+      result.data.forEach(item => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.phoneNumber}</td>
+            <td><small>${item.reason}</small></td>
+            <td><button onclick="unban('${item.phoneNumber}')" class="btn btn-sm btn-outline-success">Unban</button></td>
+          </tr>
+        `;
+      });
+    };
+
+    document.getElementById("addBanForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const phoneNumber = document.getElementById("banPhone").value;
+      const reason = document.getElementById("banReason").value;
+
+      await fetch("/api/admin/blacklist/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phoneNumber, reason })
+      });
+
+      document.getElementById("banPhone").value = "";
+      document.getElementById("banReason").value = "";
+      loadBlacklist();
+    });
+
+    const unban = async (phoneNumber) => {
+      await fetch("/api/admin/blacklist/remove", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phoneNumber })
+      });
+      loadBlacklist();
+    };
+
+    const logout = () => {
+      localStorage.removeItem("ryuu_admin_token");
+      window.location.href = "/login_admin";
+    };
+
+    loadBlacklist();
+  </script>
+</body>
+</html>
